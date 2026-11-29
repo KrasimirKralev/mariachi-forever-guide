@@ -25,7 +25,8 @@
   InstallLocation), read-only. Everything read from disk or the network is parsed as data (Lua tables, CBOR, CSV,
   JSON); nothing is ever run. Text from other sites and files is printed with control characters and Unicode
   format characters (zero-width, direction and tag characters) removed. Printed paths show your home folder as
-  `~` and the WoW account folder as `<account>`, except the one line of setup that you paste into Claude Code
+  `~` (a home that is the root folder or a whole drive, such as `/` or `H:\`, is printed as it is) and the WoW
+  account folder as `<account>`, except the one line of setup that you paste into Claude Code
   (the toolkit folder, in full), and when you set FOREVER_DEBUG yourself (any value except empty, 0, false, no or
   off).
 - **Credentials:** none. There is no login, token or API key anywhere in this repository. Claude runs in your own
