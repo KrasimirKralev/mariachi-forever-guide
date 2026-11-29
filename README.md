@@ -31,6 +31,8 @@ into your own cache folder, with credit to ForeverDB.net, wago.tools and Wowhead
 
 You need Python 3.9 or newer ([python.org](https://www.python.org/downloads/); on Windows tick "Add to PATH") and
 WoW Forever. Auctionator is optional (for prices). Claude Code is needed only for step 3.
+On Python 3.9 a few newer Unicode characters (some recent emoji and rare CJK) are dropped from printed text; a
+newer Python shows them.
 
 1. **Download the zip** from the link above and unzip it anywhere.
 2. **Open a terminal in that folder and run** `python forever setup` (on Windows `py forever setup`, on macOS
@@ -44,6 +46,9 @@ WoW Forever. Auctionator is optional (for prices). Claude Code is needed only fo
    /plugin marketplace add KrasimirKralev/mariachi-forever-guide
    /plugin install forever-guide@mariachi-forever-guide
    ```
+
+   If `/plugin marketplace add` cannot clone (no SSH key for GitHub), use the https form:
+   `/plugin marketplace add https://github.com/KrasimirKralev/mariachi-forever-guide.git`.
 
    (Offline, or before the repository is public: `/plugin marketplace add <the unzipped folder>` works too.)
    Now ask.

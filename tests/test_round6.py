@@ -22,7 +22,7 @@ def one_line(rel):
 class U2DebugSwitch(unittest.TestCase):
     def test_u2_security_names_the_debug_switch(self):
         self.assertIn('except the one line of setup that you paste into Claude Code (the toolkit folder, in full), '
-                      'and when you set FOREVER_DEBUG=1 yourself.', one_line('SECURITY.md'))
+                      'and when you set FOREVER_DEBUG yourself', one_line('SECURITY.md'))
 
     def test_u2_the_skill_never_sets_it(self):
         self.assertIn('Never set FOREVER_DEBUG; if forever asks for it, tell the player and let them run it.',

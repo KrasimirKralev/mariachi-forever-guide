@@ -102,6 +102,9 @@ def claim(folder, own_names=()):
 # ---- printing paths -------------------------------------------------------------------------------------------
 # a WoW account folder in any path, with one or two separators (an error's text on Windows doubles backslashes)
 ACCOUNT = re.compile(r'([/\\]{1,2}WTF[/\\]{1,2}Account[/\\]{1,2})[^/\\\'"]+', re.I)
+# a Windows home at a drive root ("H:\", "C:/", or "/c" as Git Bash writes it) holds no name, and as a pattern it
+# would turn every lone "/h" or "C:" of a text into "~"
+DRIVE_ROOT = re.compile(r'[A-Za-z]:|[/\\][A-Za-z]')
 
 
 def _windows_form(home):
@@ -146,7 +149,7 @@ def mask(text, env=None, system=None):
     # on Windows both may name the home, HOME (Git Bash's) perhaps with the other slash
     homes = [h for h in (env.get('HOME'), env.get('USERPROFILE')) if h] if system == 'Windows' else []
     homes = [h.rstrip('/\\') for h in homes or [_home(None, env)]]
-    homes = [h for h in homes if len(h) > 1]
+    homes = [h for h in homes if len(h) > 1 and not (system == 'Windows' and DRIVE_ROOT.fullmatch(h))]
     if homes:
         text = _home_pattern(homes, system).sub('~', text)
     return ACCOUNT.sub(lambda m: m.group(1) + '<account>', text)

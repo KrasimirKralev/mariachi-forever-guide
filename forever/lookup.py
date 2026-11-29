@@ -23,8 +23,10 @@ SPOT_ORDER = "src = 'classic', src != 'seen'"
 
 
 def tooltip_lines(tip):
-    """The tooltip's text, one line per row, without its markup (the first line, the name, is dropped)."""
-    t = re.sub(r'<br\s*/?>|</tr>|</td>|</th>|</div>|</table>|</span>', '\n', tip.get('tooltip') or '')
+    """The tooltip's text, one line per row, without its markup (the first line, the name, is dropped). Only text
+    counts: the site (and so the cache) may put anything in that field."""
+    t = tip.get('tooltip')
+    t = re.sub(r'<br\s*/?>|</tr>|</td>|</th>|</div>|</table>|</span>', '\n', t if isinstance(t, str) else '')
     t = html.unescape(re.sub(r'<[^>]+>', ' ', t))
     lines = [x for x in (re.sub(r'\s+', ' ', ln).strip() for ln in t.split('\n')) if x and not re.fullmatch(r'\d+', x)]
     return lines[1:] if lines and lines[0] == (tip.get('name') or lines[0]) else lines

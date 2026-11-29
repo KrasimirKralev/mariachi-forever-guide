@@ -5,16 +5,34 @@ import unicodedata
 # control (but tab and newline), format (zero-width, bidi, the tag block, soft hyphen, BOM), surrogate, private use,
 # unassigned
 REMOVED = ('Cc', 'Cf', 'Cs', 'Co', 'Cn')
+# the other line and page breaks: each becomes a space, so that the words on its two sides stay apart, no text can
+# start a line of its own and `me json` stays JSON (a CR right before a newline goes: CR LF is one line break)
+SPACED = '\r\x0b\x0c\x85\u2028\u2029'
+
+
+class _Decided(dict):
+    """str.translate's table: what each code point becomes (itself, a space, or None: it goes), decided the first
+    time it is seen and kept, so that a 15 MB `me json --all` does not ask unicodedata 15 million times. Kept for
+    at most 65536 code points (all of them would take about 90 MB); the rest are decided each time."""
+
+    def __missing__(self, cp):
+        c = chr(cp)
+        to = ' ' if c in SPACED else cp if c in '\t\n' or unicodedata.category(c) not in REMOVED else None
+        if len(self) < 65536:
+            self[cp] = to
+        return to
+
+
+DECIDED = _Decided()
 
 
 def printable(s):
     """Text as it may reach a terminal and Claude: names and texts from other sites and files may hold terminal
-    sequences or invisible characters, so those go; the line and paragraph separators become newlines. Letters of
+    sequences or invisible characters, so those go; the other line breaks and separators become spaces. Letters of
     every script, digits, punctuation, symbols, combining marks and spaces stay."""
     if s.isprintable():
         return s
-    return ''.join('\n' if c in '\u2028\u2029' else c for c in s
-                   if c in '\t\n' or unicodedata.category(c) not in REMOVED)
+    return s.replace('\r\n', '\n').translate(DECIDED)
 
 
 def money(copper):

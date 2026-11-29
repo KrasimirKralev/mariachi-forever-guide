@@ -3,7 +3,7 @@
 # It runs the Forever Guide from the folder it was unzipped to: `python forever setup` writes that folder (and the
 # Python that ran it) into launcher.txt in the tool's config folder. No login, key or credential is read here.
 APP=mariachi-forever-guide
-VERSION=0.1.0
+VERSION=0.1.1
 if [ -n "$FOREVER_CONFIG_DIR" ]; then
   conf=$FOREVER_CONFIG_DIR
 elif [ -n "$APPDATA" ]; then

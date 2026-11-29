@@ -1,6 +1,6 @@
 {
   "name": "mariachi-forever-guide",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Mariachi Code, Forever Guide: a Claude Code plugin that answers WoW Forever questions from your own character and Forever's own data.",
   "owner": {
     "name": "Mariachi Code"

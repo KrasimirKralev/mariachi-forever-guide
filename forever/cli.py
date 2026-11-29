@@ -30,8 +30,18 @@ def add_common(p, top):
     p.add_argument('--side', default=d(None), choices=['horde', 'alliance'], help='your faction, for lists of NPCs')
 
 
+class Parser(argparse.ArgumentParser):
+    """argparse's error line repeats what was typed ("unrecognized arguments: ..."): it and the usage above it pass
+    text.printable like every other line, the usage without colour (Python 3.14 colours it on a terminal, and the
+    sink would leave the colour codes behind as text). The subcommands' parsers are of this class too."""
+
+    def error(self, message):
+        self.color = False
+        self.exit(2, text.printable('%s%s: error: %s\n' % (self.format_usage(), self.prog, message)))
+
+
 def parser():
-    ap = argparse.ArgumentParser(
+    ap = Parser(
         prog='forever', description=PRODUCT + ": your WoW Forever character and Forever's own data, as plain text.",
         formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split('\n', 1)[1])
     add_common(ap, True)
@@ -168,15 +178,23 @@ def main(argv=None, env=None, out=None):
             return store.update(force=args.force)
         look = Lookup(store, out=out, fetch=not args.offline, side=faction_side(game, args))
         return getattr(look, args.command)(args.words, **({'list_only': args.list} if args.command == 'item' else {}))
+    # when printing itself fails (stdout a closed pipe or a full disk) the handlers say nothing more: an error from
+    # them would leave main, and Python's own trace would print the first error's text raw
     except KeyboardInterrupt:
-        out('stopped (what was downloaded so far is kept: run the same command again to go on)')
+        try:
+            out('stopped (what was downloaded so far is kept: run the same command again to go on)')
+        except OSError:
+            pass
         return 130
     except Exception as e:  # a friendly line for the player, the details only when asked for
-        out('forever: something went wrong: %s: %s' % (type(e).__name__, paths.describe(e, env)))
-        if paths.debug(env):
-            sys.stderr.write(text.printable(traceback.format_exc()))
-        else:
-            out('(run again with FOREVER_DEBUG=1 for the details)')
+        try:
+            out('forever: something went wrong: %s: %s' % (type(e).__name__, paths.describe(e, env)))
+            if paths.debug(env):
+                sys.stderr.write(text.printable(traceback.format_exc()))
+            else:
+                out('(run again with FOREVER_DEBUG=1 for the details)')
+        except OSError:
+            pass
         return 1
     finally:
         if store is not None:

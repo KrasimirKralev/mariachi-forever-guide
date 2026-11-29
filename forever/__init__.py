@@ -4,7 +4,7 @@ Standard library only (Python 3.9+). Nothing in this package asks for, reads or 
 Claude runs in the player's own Claude Code, signed in with their own account.
 """
 
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 APP = 'mariachi-forever-guide'
 PRODUCT = 'Mariachi Code, Forever Guide'
 USER_AGENT = APP + '/' + VERSION

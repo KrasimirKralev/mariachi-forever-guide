@@ -47,12 +47,12 @@ class Clean:
 class APrintableFunction(Clean, unittest.TestCase):
     def test_a_what_goes_and_what_stays(self):
         self.assertEqual(text.printable('a\tb\nc'), 'a\tb\nc')
-        self.assertEqual(text.printable('one\u2028two\u2029three'), 'one\ntwo\nthree')
+        self.assertEqual(text.printable('one\u2028two\u2029three'), 'one two three')  # v0.1.1: a space (7S2)
         self.assertEqual(text.printable(SAFE + ' \u00a0x'), SAFE + ' \u00a0x')
         self.assertEqual(text.printable('\ud800x'), 'x')  # a lone surrogate
         self.assertClean(text.printable(HOSTILE), SAFE, '[31m')
-        for cp in BAD:
-            self.assertEqual(text.printable('<%s>' % chr(cp)), '<>', hex(cp))
+        for cp in BAD:  # v0.1.1: a lone CR and U+0085 break a line, so they leave a space (7N2)
+            self.assertEqual(text.printable('<%s>' % chr(cp)), '< >' if chr(cp) in '\r\x85' else '<>', hex(cp))
 
 
 class AThroughTheCommands(Clean, Base):
