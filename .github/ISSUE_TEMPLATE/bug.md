@@ -10,6 +10,6 @@ labels: bug
 
 **What did you expect, and what happened?** Copy the message as text.
 
-**Versions:** first line of `python forever version`, your system (Windows, macOS, Linux).
+**Versions:** first line of `python forever version` (use the Python command from setup), your system (Windows, macOS, Linux).
 
 A security problem? Do not use this form: see SECURITY.md.

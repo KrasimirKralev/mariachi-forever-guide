@@ -74,7 +74,9 @@ Steps:
 
 ## First use
 
-In the game type `/fbridge save`. Then check that the file arrived:
+In the game, out of combat, type `/fbridge save` (in combat it only saves in memory: type `/reload` after the fight).
+Then check that the file arrived. `python` here and below means the Python command you used in setup
+(`python`, `py` or `python3`):
 
 ```
 python forever me status
@@ -130,6 +132,8 @@ into your own cache folder, with credit to ForeverDB.net, wago.tools and Wowhead
 ## Limits
 
 - The character data is as new as your last `/reload`, logout or `/fbridge save`: the game writes the file only then.
+  At logout the game may already have emptied values such as XP or gear. The add-on then keeps the earlier ones
+  (`forever me status` lists them as `kept`), so use `/fbridge save` outside combat when current values matter.
 - A price exists only for an item that your own Auctionator scan has seen.
 - Classic numbers can differ from Forever's. They are labelled.
 - The plugin is for Claude Code only. claude.ai and Cowork do not install its command.
