@@ -1,46 +1,67 @@
 # Mariachi Code, Forever Guide
 
-Your own WoW Forever character and Forever's own game data, in plain text, for you and for Claude.
+[![Latest release](https://img.shields.io/github/v/release/KrasimirKralev/mariachi-forever-guide)](https://github.com/KrasimirKralev/mariachi-forever-guide/releases/latest)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
+Ask about your own WoW Forever character in plain words: what to do next, what your shopping list costs at your
+auction house, how much experience you can still take before level 29.
 Powered by Claude, in your own Claude Code.
 
 **Download (one link):** https://github.com/KrasimirKralev/mariachi-forever-guide/releases/latest/download/mariachi-forever-guide.zip
 (one zip for Windows, Linux and macOS; every version and its SHA-256: https://github.com/KrasimirKralev/mariachi-forever-guide/releases/latest)
 
-## What it is
+Sample output for an invented character, made with the repository's test data:
 
-Three small pieces that work together:
+```
+$ python forever me xp
+Testa-Mockrealm · level 22 Undead Warlock (Horde) · snapshot 61 min ago
+XP 9,000 / 27,300 (32%)
+Room before level 29: about 230,100 XP; the level-29 bar holds 44,300 more, so about 274,400 before level 30 (...)
+Quest log: 3 quests, worth about 9,100 XP in full (8,200 ready to hand in); at your level about 9,100
+  1 quest(s) have no XP recorded by Forever players yet
+  handing in all of them: level 22, 66% of the bar
+  ...
 
-- **ForeverBridge**, an in-game add-on. When you `/reload` or log out, the game writes your character to one local
-  file: level, XP, gold, where you are, worn items with their real stats, professions, reputation, quests done and
-  in the log, talents, bags, and the recipes, trainers and vendors you have opened.
-- **`forever`**, a command line. It reads that file and answers from Forever's own data: items, quests, places,
-  vendors, trainers, auction prices from your own Auctionator scans, and the XP budget of a twink. Every answer
-  says which data it came from and how old it is. Classic data is used only where Forever's own data says
-  nothing, and it is always labelled "Classic data".
-- **forever-guide**, a Claude Code plugin. Its skill teaches Claude to use `forever`: check how old your snapshot
-  is, price every buy list, look up which quests you have already done, explain the XP left before level 29.
+$ python forever price "Mock Salt, Mock Silk Cap, Glimmer Widget"
+Mock Salt                          53c        lowest seen 48c        seen today, 31 on offer
+Mock Silk Cap                      no auction scan of it yet
+Glimmer Widget (ilvl 35)           2g 50s     lowest seen 2g 10s     seen 5 day(s) ago, 2 on offer
+Glimmer Widget                     15s        lowest seen 17s        seen 1 day(s) ago
+from: your Auctionator scans (Auctionator.lua, written 79 s ago); a price is only as new as your last scan of that item
+```
 
-No game files, art or data tables are shipped, with one small exception: eleven Classic experience-per-level
-numbers (levels 20 to 30) are built in for the XP budget, and every answer that uses them is labelled Classic data
-(your own game replaces each one as soon as it shows that level). Also built in, as rules and names rather than
-content: the five-step rule for quests below your level (from ForeverDB.net's data legend) and the client's slot,
-quality and standing lists. `setup` and `update` download Forever's data (the lookups fetch single tooltips)
-into your own cache folder, with credit to ForeverDB.net, wago.tools and Wowhead (see [NOTICE.md](NOTICE.md)).
+## What it does for you
 
-## Quick start
+- **Knows your character:** gear, XP, gold, professions, talents, bags, and which quests are done or in your log.
+- **Budgets a level 29 twink:** how much XP you can still earn, what your quest log is worth, and whether handing
+  everything in would take you to 30.
+- **Prices a shopping list** from your own Auctionator scans, and says how old each price is.
+- **Looks things up:** items, quests, vendors, trainers and places.
+- **Shows its sources:** answers say where the data came from and how old it is. Classic data is used only where
+  Forever's own data says nothing, and it is labelled "Classic data".
+- **Works without Claude too,** as a plain command line.
 
-You need Python 3.9 or newer ([python.org](https://www.python.org/downloads/); on Windows tick "Add to PATH") and
-WoW Forever. Auctionator is optional (for prices). Claude Code is needed only for step 3.
-On Python 3.9 a few newer Unicode characters (some recent emoji and rare CJK) are dropped from printed text; a
-newer Python shows them.
+## Install
 
-1. **Download the zip** from the link above and unzip it anywhere.
+You need:
+
+- WoW Forever.
+- Python 3.9 or newer ([python.org](https://www.python.org/downloads/); on Windows tick "Add to PATH").
+  On Python 3.9 a few newer Unicode characters (some recent emoji and rare CJK) are dropped from printed text; a
+  newer Python shows them.
+- Optional, for prices: the Auctionator add-on.
+- Optional, to ask in plain words: Claude Code, with a paid Claude plan or a Claude Console account.
+
+Steps:
+
+1. **Download the zip** from the link above and unzip it where it can stay.
 2. **Open a terminal in that folder and run** `python forever setup` (on Windows `py forever setup`, on macOS
    and Linux `python3 forever setup`). It finds the game folder (or asks you for it), copies the add-on into
    `Interface/AddOns/ForeverBridge`, downloads Forever's data (about 15 files, 12 MB) and prints the next steps:
    restart the game, then type `/fbridge save` once you are in.
-3. **Add the Claude plugin and ask.** Install [Claude Code](https://docs.claude.com/en/docs/claude-code), sign in
-   with your own Claude account (`claude login`), then inside Claude Code:
+3. **For Claude: add the plugin.** Install [Claude Code](https://code.claude.com/docs/en/overview), sign in with
+   your own Claude account (`claude auth login`; the steps that setup prints call it `claude login`), then inside
+   Claude Code:
 
    ```
    /plugin marketplace add KrasimirKralev/mariachi-forever-guide
@@ -49,11 +70,17 @@ newer Python shows them.
 
    If `/plugin marketplace add` cannot clone (no SSH key for GitHub), use the https form:
    `/plugin marketplace add https://github.com/KrasimirKralev/mariachi-forever-guide.git`.
+   The unzipped folder works as a marketplace too: `/plugin marketplace add <the unzipped folder>`.
 
-   (Offline, or before the repository is public: `/plugin marketplace add <the unzipped folder>` works too.)
-   Now ask.
+## First use
 
-### Questions to ask Claude
+In the game type `/fbridge save`. Then check that the file arrived:
+
+```
+python forever me status
+```
+
+Now ask Claude, for example:
 
 - "How much XP can I still earn before level 29, and what is my quest log worth?"
 - "What do I need to buy to get Tailoring from 100 to 125, and what does it cost at my auction house?"
@@ -61,7 +88,7 @@ newer Python shows them.
 - "Which slots are empty, and which of these items do I already have?"
 - "Where is a Tailoring trainer for the Horde, and which vendor sells the thread I need?"
 
-### Or use it yourself
+### Commands
 
 ```
 python forever me                    # who, level, XP, gold, where, professions
@@ -77,11 +104,36 @@ python forever update [--check]      # refresh Forever's data (or only say wheth
 python forever version               # version, data and credits
 ```
 
-Every command takes `--game DIR` (the `_forever_` folder), `--offline` and `--side horde|alliance`.
+Every command takes `--game DIR` (the `_forever_` folder), `--cache DIR`, `--offline` and `--side horde|alliance`.
 
 In the game: `/fbridge` (snapshot age), `/fbridge save` (refresh and write the file now), `/fbridge auto on|off`
 (opt-in: reload by itself while you rest in a town, never in combat, at most every 20 minutes), `/fbridge stop`,
 `/fbridge diag`.
+
+## How it works
+
+Three small pieces:
+
+1. **ForeverBridge**, an in-game add-on. When you `/reload` or log out, the game writes your character to one local
+   file.
+2. **`forever`**, a command line. It reads that file and your Auctionator scans, and looks up Forever's data.
+3. **forever-guide**, a Claude Code plugin. Its skill teaches Claude to use `forever`: check how old your snapshot
+   is, price every buy list, look up which quests you have already done, explain the XP left before level 29.
+
+No game files, art or data tables are shipped, with one small exception: eleven Classic experience-per-level
+numbers (levels 20 to 30) are built in for the XP budget, and every answer that uses them is labelled Classic data
+(your own game replaces each one as soon as it shows that level). Also built in, as rules and names rather than
+content: the five-step rule for quests below your level (from ForeverDB.net's data legend) and the client's slot,
+quality and standing lists. `setup` and `update` download Forever's data (the lookups fetch single tooltips)
+into your own cache folder, with credit to ForeverDB.net, wago.tools and Wowhead (see [NOTICE.md](NOTICE.md)).
+
+## Limits
+
+- The character data is as new as your last `/reload`, logout or `/fbridge save`: the game writes the file only then.
+- A price exists only for an item that your own Auctionator scan has seen.
+- Classic numbers can differ from Forever's. They are labelled.
+- The plugin is for Claude Code only. claude.ai and Cowork do not install its command.
+- Windows and macOS pass the automated tests but have not been tried by hand with the game.
 
 ## Privacy
 
@@ -99,14 +151,19 @@ In the game: `/fbridge` (snapshot age), `/fbridge save` (refresh and write the f
 - `forever setup` writes only `Interface/AddOns/ForeverBridge/` in your game folder, never through a linked
   ForeverBridge folder or file (a linked Interface or AddOns folder that leaves the game folder needs --force),
   plus this tool's own config and cache folders. It never touches other add-ons, your accounts or WTF settings.
-  `python forever setup --uninstall` removes the add-on (`--purge` also removes the downloaded data).
 - When you use Claude, Claude reads the text `forever` prints, in your own Claude Code session.
+- The Guide uses **your own Claude Code sign-in**. Nothing in this repository asks for, reads or stores a Claude
+  login, token or API key: the Guide never sees it.
 
-## How Claude is used
+## Questions
 
-The Guide uses **your own Claude Code sign-in**: sign in once with `claude login`, the same way Claude Code itself
-works. Claude runs in your Claude Code; the plugin adds a skill (instructions) and the `forever` command to it.
-Nothing in this repository asks for, reads or stores a Claude login, token or API key: the Guide never sees it.
+**Do I need Claude?** No. Every command above works on its own and prints plain text.
+
+**Does it play the game for me?** No. It does not type into the game, send keys or read the game's memory. It is an
+add-on plus a program that reads the files the game wrote. Blizzard has not reviewed or endorsed it.
+
+**How do I remove it?** `python forever setup --uninstall` removes the add-on (`--purge` also removes the
+downloaded data). In Claude Code, `/plugin uninstall forever-guide@mariachi-forever-guide`.
 
 ## Troubleshooting
 
@@ -129,6 +186,13 @@ Your data lives in your own folders: the cache in `%LOCALAPPDATA%\mariachi-forev
 `%APPDATA%`, `~/Library/Application Support` or `~/.config`. `FOREVER_CACHE_DIR` and `FOREVER_CONFIG_DIR` move them;
 each folder the tool uses carries a `.mariachi-forever-guide` marker, and uninstall removes only the tool's own
 files from a marked folder, nothing else that is in it.
+
+## Contributing
+
+Bug reports and ideas are welcome: see
+[CONTRIBUTING.md](https://github.com/KrasimirKralev/mariachi-forever-guide/blob/main/CONTRIBUTING.md).
+Changes by version:
+[CHANGELOG.md](https://github.com/KrasimirKralev/mariachi-forever-guide/blob/main/CHANGELOG.md).
 
 ## Credits
 
